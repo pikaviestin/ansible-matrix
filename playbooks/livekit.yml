@@ -1,0 +1,7 @@
+---
+
+- name: LiveKit
+  hosts: matrix_livekit
+  become: true
+  roles:
+    - livekit

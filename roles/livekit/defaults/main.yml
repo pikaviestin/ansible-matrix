@@ -1,0 +1,16 @@
+---
+
+livekit_version: 1.13.11
+livekit_jwt_service_version: 0.10.0
+
+livekit_port: 7880
+livekit_rtc_tcp_port: 7881
+livekit_rtc_port_range_start: 50000
+livekit_rtc_port_range_end: 60000
+livekit_log_level: info
+
+livekit_api_key: lk-jwt-service
+
+livekit_homeservers: []
+
+livekit_certbot_email: "{{ certbot_admin_email }}"

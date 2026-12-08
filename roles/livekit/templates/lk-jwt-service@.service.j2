@@ -1,0 +1,20 @@
+# {{ ansible_managed }}
+[Unit]
+Description=lk-jwt-service for %i
+After=network-online.target livekit.service
+Wants=network-online.target
+
+[Service]
+User=livekit
+Group=livekit
+EnvironmentFile=/etc/livekit/lk-jwt-service-%i.env
+ExecStart=/usr/local/bin/lk-jwt-service
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

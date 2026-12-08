@@ -1,0 +1,89 @@
+---
+
+argument_specs:
+  main:
+    short_description: LiveKit SFU and lk-jwt-service for MatrixRTC
+    description: >
+      Installs a LiveKit SFU and one lk-jwt-service per homeserver, each registered
+      as an application service on its homeserver, behind nginx with a Let's Encrypt
+      certificate. Several homeservers share the SFU.
+    options:
+      livekit_domain:
+        description: Public hostname of the SFU, e.g. matrix-rtc.example.com
+        type: str
+        required: true
+      livekit_version:
+        description: LiveKit server release, without the leading v
+        type: str
+        default: 1.13.11
+      livekit_jwt_service_version:
+        description: lk-jwt-service release, without the leading v
+        type: str
+        default: 0.10.0
+      livekit_port:
+        description: Local HTTP/WebSocket port of the SFU, proxied by nginx
+        type: int
+        default: 7880
+      livekit_rtc_tcp_port:
+        description: Public TCP port for media (ICE/TCP fallback)
+        type: int
+        default: 7881
+      livekit_rtc_port_range_start:
+        description: Start of the public UDP media port range
+        type: int
+        default: 50000
+      livekit_rtc_port_range_end:
+        description: End of the public UDP media port range
+        type: int
+        default: 60000
+      livekit_log_level:
+        description: Log level of the SFU and lk-jwt-service
+        type: str
+        default: info
+        choices: [debug, info, warn, error]
+      livekit_api_key:
+        description: API key name shared by the SFU and every lk-jwt-service
+        type: str
+        default: lk-jwt-service
+      livekit_api_secret:
+        description: API secret for livekit_api_key, at least 32 characters
+        type: str
+        required: true
+        no_log: true
+      livekit_certbot_email:
+        description: Email for the Let's Encrypt account
+        type: str
+        default: "{{ certbot_admin_email }}"
+      livekit_homeservers:
+        description: >
+          Homeservers served by this SFU. Each gets an lk-jwt-service at
+          https://<livekit_domain>/livekit/jwt/<server_name>, which is also the
+          proxy_url of its appservice registration.
+        type: list
+        elements: dict
+        default: []
+        options:
+          server_name:
+            description: Matrix server name, e.g. example.com
+            type: str
+            required: true
+          port:
+            description: Local port of this lk-jwt-service instance
+            type: int
+            required: true
+          as_token:
+            description: as_token of the homeserver's lk-jwt-service appservice registration
+            type: str
+            required: true
+            no_log: true
+          hs_token:
+            description: hs_token of the homeserver's lk-jwt-service appservice registration
+            type: str
+            required: true
+            no_log: true
+          remote_can_publish:
+            description: >
+              Comma-separated server names whose users may publish when their token
+              request comes over federation; * for all, empty for none
+            type: str
+            default: ''

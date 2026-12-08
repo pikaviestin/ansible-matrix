@@ -1,0 +1,27 @@
+# {{ ansible_managed }}
+
+port: {{ livekit_port }}
+bind_addresses:
+  - 127.0.0.1
+
+rtc:
+  tcp_port: {{ livekit_rtc_tcp_port }}
+  port_range_start: {{ livekit_rtc_port_range_start }}
+  port_range_end: {{ livekit_rtc_port_range_end }}
+  use_external_ip: true
+
+keys:
+  {{ livekit_api_key | to_json }}: {{ livekit_api_secret | to_json }}
+
+room:
+  auto_create: false
+
+webhook:
+  api_key: {{ livekit_api_key | to_json }}
+  urls:
+{% for hs in livekit_homeservers %}
+    - http://127.0.0.1:{{ hs.port }}/sfu_webhook
+{% endfor %}
+
+logging:
+  level: {{ livekit_log_level }}

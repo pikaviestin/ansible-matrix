@@ -1,0 +1,21 @@
+---
+
+- name: Restart livekit
+  ansible.builtin.systemd:
+    name: livekit.service
+    state: restarted
+    daemon_reload: true
+
+- name: Restart lk-jwt-service
+  ansible.builtin.systemd:
+    name: "lk-jwt-service@{{ item.server_name }}.service"
+    state: restarted
+    daemon_reload: true
+  loop: "{{ livekit_homeservers }}"
+  loop_control:
+    label: "{{ item.server_name }}"
+
+- name: Reload nginx
+  ansible.builtin.systemd:
+    name: nginx.service
+    state: reloaded
