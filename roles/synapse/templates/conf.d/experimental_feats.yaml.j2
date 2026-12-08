@@ -1,3 +1,5 @@
+# {{ ansible_managed }}
+
 experimental_features:
   # Appservice E2(B)E support, Used by: Hookshot MAS, Meowlnir...
   # https://matrix-org.github.io/matrix-hookshot/latest/advanced/encryption.html
@@ -10,8 +12,10 @@ experimental_features:
   msc3266_enabled: true
   msc4190_enabled: true
 
+{% if mas_enabled | default(false) %}
   # QR-code login
   msc4108_enabled: true
+{% endif %}
 
   # MSC4222 needed for syncv2 state_after. This allow clients to
   # correctly track the state of the room.
@@ -19,6 +23,39 @@ experimental_features:
 
   # Mainly for getting "pings" from encrypted rooms
   msc4028_push_encrypted_events: true
+{% if matrix_rtc_enabled %}
+  msc4143_enabled: true
+{% if matrix_rtc_appservice_enabled %}
+  msc4502_enabled: true
+  msc4512_enabled: true
+{% endif %}
+{% endif %}
 
 # enable delayed events, so we quit calls that are interrupted somehow
 max_event_delay_duration: 24h
+{% if matrix_rtc_enabled %}
+
+rc_message:
+  per_second: 0.5
+  burst_count: 30
+rc_delayed_event_mgmt:
+  per_second: 1
+  burst_count: 20
+
+matrix_rtc:
+  transports:
+{% if matrix_rtc_appservice_enabled %}
+    - type: m.livekit
+      url: {{ matrix_rtc_livekit_url | to_json }}
+{% endif %}
+    - type: livekit
+{% if matrix_rtc_livekit_url | length > 0 %}
+      url: {{ matrix_rtc_livekit_url | to_json }}
+{% endif %}
+{% if matrix_rtc_livekit_service_url | length > 0 %}
+      livekit_service_url: {{ matrix_rtc_livekit_service_url | to_json }}
+{% endif %}
+{% if matrix_rtc_appservice_enabled %}
+  advertise_msc4195_stable: true
+{% endif %}
+{% endif %}

@@ -1,5 +1,14 @@
 ---
 
+nginx_matrix_rtc_foci: >-
+  {{ [{'type': 'livekit', 'livekit_service_url': matrix_rtc_livekit_service_url}]
+     if matrix_rtc_livekit_service_url | default('') | length > 0 else [] }}
+
+nginx_matrix_client_wellknown: >-
+  {{ {'m.homeserver': {'base_url': matrix_external_url},
+      'org.matrix.msc3575.proxy': {'url': matrix_slidingsync_url | default(matrix_external_url)}}
+     | combine({'org.matrix.msc4143.rtc_foci': nginx_matrix_rtc_foci} if nginx_matrix_rtc_foci | length > 0 else {}) }}
+
 # Worker endpoints last updated on 2023-07-18
 nginx_upstreams:
   mas:
@@ -291,11 +300,7 @@ nginx_servers:
 
       - location: '/.well-known/matrix/client'
         content_type: json
-        content:
-          m.homeserver:
-            base_url: "{{ matrix_external_url }}"
-          org.matrix.msc3575.proxy:
-            url: "{{ matrix_slidingsync_url | default(matrix_external_url) }}"
+        content: "{{ nginx_matrix_client_wellknown }}"
 
         headers:
           Access-Control-Allow-Origin: "'*'"
@@ -369,10 +374,6 @@ nginx_servers:
           m.server: "{{ matrix_server_domain }}"
       - location: '/.well-known/matrix/client'
         content_type: json
-        content:
-          m.homeserver:
-            base_url: "{{ matrix_external_url }}"
-          org.matrix.msc3575.proxy:
-            url: "{{ matrix_slidingsync_url | default(matrix_external_url) }}"
+        content: "{{ nginx_matrix_client_wellknown }}"
         headers:
           Access-Control-Allow-Origin: "'*'"

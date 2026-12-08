@@ -15,7 +15,12 @@ synapse_worker_metrics_base_port: 1000
 
 synapse_doublepuppet_token: ''
 
+matrix_rtc_livekit_url: ''
+matrix_rtc_livekit_service_url: ''
+matrix_rtc_appservice: {}
+
 matrix_auto_join_rooms: []
 synapse_ensure_latest: false
+synapse_prerelease: false
 
 synapse_monitor_hostname: "{{ inventory_hostname }}"

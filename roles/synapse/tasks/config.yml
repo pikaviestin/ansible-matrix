@@ -30,6 +30,7 @@
     - server_name
     - url_preview
     - autojoin
+    - experimental_feats
   notify: Config matrix target
 
 - name: Ensure synapse configs including secrets is in place
@@ -101,4 +102,50 @@
         path: '/etc/matrix-synapse/conf.d/appservice.yaml'
         line: "  - '/etc/matrix-synapse/doublepuppet-registration.yaml'"
         regexp: '^.*doublepuppet.*$'
+      notify: Config matrix target
+
+- name: Configure lk-jwt-service appservice (MatrixRTC)
+  when: matrix_rtc_appservice_enabled | bool
+  block:
+    - name: Ensure lk-jwt-service registration is in place
+      ansible.builtin.template:
+        src: lk-jwt-service-registration.yaml.j2
+        dest: /etc/matrix-synapse/lk-jwt-service-registration.yaml
+        owner: matrix-synapse
+        group: nogroup
+        mode: '0600'
+      notify: Config matrix target
+
+    - name: Ensure appservice config file present
+      ansible.builtin.lineinfile:
+        path: /etc/matrix-synapse/conf.d/appservice.yaml
+        line: 'app_service_config_files:'
+        regexp: '^app_service_config_files: *?$'
+        create: true
+        mode: '0644'
+        insertbefore: BOF
+      notify: Config matrix target
+
+    - name: Configure lk-jwt-service appservice
+      ansible.builtin.lineinfile:
+        path: '/etc/matrix-synapse/conf.d/appservice.yaml'
+        line: "  - '/etc/matrix-synapse/lk-jwt-service-registration.yaml'"
+        regexp: '^.*lk-jwt-service.*$'
+      notify: Config matrix target
+
+- name: Remove lk-jwt-service appservice when disabled
+  when: not (matrix_rtc_appservice_enabled | bool)
+  block:
+    - name: Remove lk-jwt-service from appservice config
+      ansible.builtin.lineinfile:
+        path: '/etc/matrix-synapse/conf.d/appservice.yaml'
+        regexp: '^.*lk-jwt-service.*$'
+        state: absent
+      failed_when: false
+      notify: Config matrix target
+
+    - name: Remove lk-jwt-service registration
+      ansible.builtin.file:
+        path: /etc/matrix-synapse/lk-jwt-service-registration.yaml
+        state: absent
       notify: Config matrix target
