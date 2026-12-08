@@ -9,6 +9,24 @@ nginx_matrix_client_wellknown: >-
       'org.matrix.msc3575.proxy': {'url': matrix_slidingsync_url | default(matrix_external_url)}}
      | combine({'org.matrix.msc4143.rtc_foci': nginx_matrix_rtc_foci} if nginx_matrix_rtc_foci | length > 0 else {}) }}
 
+nginx_synapse_generic_login_locations:
+  - name: '~ ^/_matrix/client/(r0|unstable|v3)/register$'
+  - name: '~ ^/_matrix/client/(r0|v3|unstable)/register/available$'
+  - name: '~ ^/_matrix/client/v1/register/m.login.registration_token/validity$'
+  - name: '~ ^/_matrix/client/(r0|v3|unstable)/password_policy$'
+  - name: '~ ^/_synapse/client/pick_idp$'
+  - name: '~ ^/_synapse/client/pick_username'
+  - name: '~ ^/_synapse/client/new_user_consent$'
+  - name: '~ ^/_synapse/client/sso_register$'
+  - name: '~ ^/_synapse/client/oidc/callback$'
+  - name: '~ ^/_synapse/client/saml2/authn_response$'
+
+# With MAS these go to its compatibility layer instead
+nginx_synapse_generic_login_legacy_locations:
+  - name: '~ ^/_matrix/client/(api/v1|r0|unstable|v3)/login$'
+  - name: '~ ^/_matrix/client/(api/v1|r0|v3|unstable)/login/sso/redirect'
+  - name: '~ ^/_matrix/client/(api/v1|r0|v3|unstable)/login/cas/ticket$'
+
 # Worker endpoints last updated on 2023-07-18
 nginx_upstreams:
   mas:
@@ -111,24 +129,9 @@ nginx_upstreams:
       - name: '~ ^/_matrix/client/(r0|v3|unstable)/keys/upload/'
   synapse_generic_login:
     servers: "{{ synapse_workers.generic_login | default('') }}"
-    locations:
-#      - name: '~ ^/_matrix/client/(api/v1|r0|unstable|v3)/login$'
-      - name: '~ ^/_matrix/client/(r0|unstable|v3)/register$'
-      - name: '~ ^/_matrix/client/(r0|v3|unstable)/register/available$'
-      - name: '~ ^/_matrix/client/v1/register/m.login.registration_token/validity$'
-      - name: '~ ^/_matrix/client/(r0|v3|unstable)/password_policy$'
-      # SSO
-#      - name: '~ ^/_matrix/client/(api/v1|r0|v3|unstable)/login/sso/redirect'
-      - name: '~ ^/_synapse/client/pick_idp$'
-      - name: '~ ^/_synapse/client/pick_username'
-      - name: '~ ^/_synapse/client/new_user_consent$'
-      - name: '~ ^/_synapse/client/sso_register$'
-      # OIDC
-      - name: '~ ^/_synapse/client/oidc/callback$'
-      # SAML
-      - name: '~ ^/_synapse/client/saml2/authn_response$'
-      # CAS
-#      - name: '~ ^/_matrix/client/(api/v1|r0|v3|unstable)/login/cas/ticket$'
+    locations: >-
+      {{ nginx_synapse_generic_login_locations
+         + ([] if mas_enabled | default(false) else nginx_synapse_generic_login_legacy_locations) }}
   synapse_generic_federation:
     servers: "{{ synapse_workers.generic_federation | default('') }}"
     locations:
