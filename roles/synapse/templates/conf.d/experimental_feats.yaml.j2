@@ -25,6 +25,8 @@ experimental_features:
   msc4028_push_encrypted_events: true
 {% if matrix_rtc_enabled %}
   msc4143_enabled: true
+  # Sticky events, for MatrixRTC membership
+  msc4354_enabled: true
 {% if matrix_rtc_appservice_enabled %}
   msc4502_enabled: true
   msc4512_enabled: true
