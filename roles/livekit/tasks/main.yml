@@ -70,6 +70,7 @@
     owner: root
     group: livekit
     mode: "0640"
+  no_log: true
   notify: Restart livekit
 
 - name: Ensure lk-jwt-service configs are in place
@@ -82,6 +83,7 @@
   loop: "{{ livekit_homeservers }}"
   loop_control:
     label: "{{ item.server_name }}"
+  no_log: true
   notify: Restart lk-jwt-service
 
 - name: Ensure systemd units are in place

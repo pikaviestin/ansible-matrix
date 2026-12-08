@@ -114,6 +114,7 @@
         owner: matrix-synapse
         group: nogroup
         mode: '0600'
+      no_log: true
       notify: Config matrix target
 
     - name: Ensure appservice config file present
