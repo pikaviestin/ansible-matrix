@@ -59,6 +59,50 @@ argument_specs:
         required: false
         default: []
 
+      synapse_prerelease:
+        description: Also install release candidates from the matrix.org prerelease repo component
+        type: bool
+        required: false
+        default: false
+      matrix_rtc_livekit_url:
+        description: >
+          WebSocket URL of the LiveKit SFU used for MatrixRTC calls (Element Call),
+          e.g. wss://matrix-rtc.example.com. Advertised in matrix_rtc.transports.
+          Must equal LIVEKIT_URL of lk-jwt-service.
+        type: str
+        required: false
+        default: ''
+      matrix_rtc_livekit_service_url:
+        description: >
+          Public HTTPS URL of lk-jwt-service (MatrixRTC authorization service),
+          e.g. https://matrix-rtc.example.com/livekit/jwt. Used by clients that
+          call the service directly; also goes in the rtc_foci of .well-known.
+          Setting this or matrix_rtc_livekit_url enables MatrixRTC.
+        type: str
+        required: false
+        default: ''
+      matrix_rtc_appservice:
+        description: >
+          Registers lk-jwt-service as an application service and advertises the
+          stable m.livekit transport. Needs Synapse >= 1.167, lk-jwt-service >= 0.10
+          and matrix_rtc_livekit_url. Leave empty to skip.
+        type: dict
+        required: false
+        default: {}
+        options:
+          as_token:
+            description: Token lk-jwt-service uses towards Synapse
+            type: str
+            required: true
+          hs_token:
+            description: Token Synapse uses towards lk-jwt-service
+            type: str
+            required: true
+          proxy_url:
+            description: Where Synapse reaches lk-jwt-service (LIVEKIT_JWT_BIND), e.g. http://lk-jwt-service:8080
+            type: str
+            required: true
+
       matrix_signing_key:
         description: Matrix federation signing key
         type: str

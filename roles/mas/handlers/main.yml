@@ -1,0 +1,7 @@
+---
+
+- name: Restart mas
+  ansible.builtin.systemd:
+    name: "{{ mas_container_name }}.service"
+    state: restarted
+    daemon_reload: true

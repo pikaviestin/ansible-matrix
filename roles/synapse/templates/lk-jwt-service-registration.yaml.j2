@@ -1,0 +1,14 @@
+# {{ ansible_managed }}
+
+id: lk-jwt-service
+url: null
+as_token: {{ matrix_rtc_appservice.as_token | to_json }}
+hs_token: {{ matrix_rtc_appservice.hs_token | to_json }}
+sender_localpart: _lk_jwt_service
+namespaces:
+  users:
+    - exclusive: false
+      regex: ".*"
+io.element.msc4502.scopes: ["urn:matrix:client:io.element.msc4502:rooms:is_joined"]
+io.element.msc4512.proxy_prefix: "rtc/livekit"
+io.element.msc4512.proxy_url: {{ matrix_rtc_appservice.proxy_url | to_json }}

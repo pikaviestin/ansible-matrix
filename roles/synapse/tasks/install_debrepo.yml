@@ -28,7 +28,7 @@
     types: deb
     uris: https://packages.matrix.org/debian/
     suites: "{{ ansible_distribution_release }}"
-    components: main
+    components: "{{ ['main', 'prerelease'] if synapse_prerelease else ['main'] }}"
     signed_by: https://packages.matrix.org/debian/matrix-org-archive-keyring.gpg
     state: present
   register: synapse_matrix_org_repo
