@@ -86,4 +86,4 @@ argument_specs:
               Comma-separated server names whose users may publish when their token
               request comes over federation; * for all, empty for none
             type: str
-            default: ''
+            default: '*'
