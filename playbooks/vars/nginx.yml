@@ -27,7 +27,7 @@ nginx_synapse_generic_login_legacy_locations:
   - name: '~ ^/_matrix/client/(api/v1|r0|v3|unstable)/login/sso/redirect'
   - name: '~ ^/_matrix/client/(api/v1|r0|v3|unstable)/login/cas/ticket$'
 
-# Worker endpoints last updated on 2023-07-18
+# Worker endpoints last updated on 2026-12-10 (Synapse 1.167)
 nginx_upstreams:
   mas:
     servers: "{{ ['127.0.0.1:' ~ mas_port | default('8007')] if mas_enabled else [] }}"
@@ -105,11 +105,15 @@ nginx_upstreams:
       - name: '~ ^/_matrix/client/v1/rooms/.*/hierarchy$'
       - name: '~ ^/_matrix/client/(v1|unstable)/rooms/.*/relations/'
       - name: '~ ^/_matrix/client/v1/rooms/.*/threads$'
-      - name: '~ ^/_matrix/client/unstable/im.nheko.summary/rooms/.*/summary$'
+      - name: '~ ^/_matrix/client/unstable/im.nheko.summary/summary/.*$'
+      - name: '~ ^/_matrix/client/v1/room_summary/.*$'
       - name: '~ ^/_matrix/client/(r0|v3|unstable)/account/3pid$'
       - name: '~ ^/_matrix/client/(r0|v3|unstable)/account/whoami$'
-      - name: '~ ^/_matrix/client/(r0|v3|unstable)/devices$'
+      - name: '~ ^/_matrix/client/(r0|v3|unstable)/account/deactivate$'
+      - name: '~ ^/_matrix/client/(r0|v3)/delete_devices$'
+      - name: '~ ^/_matrix/client/(api/v1|r0|v3|unstable)/devices(/|$)'
       - name: '~ ^/_matrix/client/versions$'
+      - name: '~ ^/_matrix/client/(v1|unstable/org.matrix.msc2965)/auth_metadata$'
       - name: '~ ^/_matrix/client/(api/v1|r0|v3|unstable)/voip/turnServer$'
       - name: '~ ^/_matrix/client/(api/v1|r0|v3|unstable)/rooms/.*/event/'
       - name: '~ ^/_matrix/client/(api/v1|r0|v3|unstable)/joined_rooms$'
@@ -119,14 +123,22 @@ nginx_upstreams:
       - name: '~ ^/_matrix/client/(r0|v3|unstable)/user/.*/filter(/|$)'
       - name: '~ ^/_matrix/client/(api/v1|r0|v3|unstable)/directory/room/.*$'
       - name: '~ ^/_matrix/client/(r0|v3|unstable)/capabilities$'
+      - name: '~ ^/_matrix/client/(r0|v3|unstable)/notifications$'
+      - name: '~ ^/_matrix/client/(v1|unstable/org.matrix.msc4143)/rtc/transports$'
+      - name: '~ ^/_matrix/client/(v1|unstable/io.element.msc4195)/rtc/livekit/(get_token|delegate_delayed_leave)$'
+      - name: '~ ^/_matrix/client/unstable/org.matrix.msc4140/rooms/.*/delayed_event/'
+      - name: '~ ^/_matrix/client/unstable/org.matrix.msc4140/delayed_events(/[^/]+(/restart)?)?$'
+      - name: '~ ^/_matrix/client/unstable/org.matrix.msc4536/profile/query$'
 
-      - name: '~ ^/_matrix/client/(api/v1|r0|v3|unstable)/keys/query$'
+      - name: '~ ^/_matrix/client/(r0|v3|unstable)/keys/query$'
         additional_options:
           - 'proxy_read_timeout 1h'
-      - name: '~ ^/_matrix/client/(api/v1|r0|v3|unstable)/keys/changes$'
+      - name: '~ ^/_matrix/client/(r0|v3|unstable)/keys/changes$'
       - name: '~ ^/_matrix/client/(r0|v3|unstable)/keys/claim$'
       - name: '~ ^/_matrix/client/(r0|v3|unstable)/room_keys/'
-      - name: '~ ^/_matrix/client/(r0|v3|unstable)/keys/upload/'
+      - name: '~ ^/_matrix/client/(r0|v3|unstable)/keys/upload'
+      - name: '~ ^/_matrix/client/(api/v1|r0|v3|unstable)/keys/device_signing/upload$'
+      - name: '~ ^/_matrix/client/(api/v1|r0|v3|unstable)/keys/signatures/upload$'
   synapse_generic_login:
     servers: "{{ synapse_workers.generic_login | default('') }}"
     locations: >-
@@ -135,6 +147,7 @@ nginx_upstreams:
   synapse_generic_federation:
     servers: "{{ synapse_workers.generic_federation | default('') }}"
     locations:
+      - name: '~ ^/_matrix/federation/v1/version$'
       - name: '~ ^/_matrix/federation/v1/event/'
       - name: '~ ^/_matrix/federation/v1/state/'
       - name: '~ ^/_matrix/federation/v1/state_ids/'
@@ -146,6 +159,8 @@ nginx_upstreams:
       - name: '~ ^/_matrix/federation/v1/query/'
       - name: '~ ^/_matrix/federation/v1/make_join/'
       - name: '~ ^/_matrix/federation/v1/make_leave/'
+      - name: '~ ^/_matrix/federation/v1/make_knock/'
+      - name: '~ ^/_matrix/federation/v1/send_knock/'
       - name: '~ ^/_matrix/federation/(v1|v2)/send_join/'
       - name: '~ ^/_matrix/federation/(v1|v2)/send_leave/'
       - name: '~ ^/_matrix/federation/(v1|v2)/invite/'
@@ -155,6 +170,7 @@ nginx_upstreams:
       - name: '~ ^/_matrix/federation/v1/user/devices/'
       - name: '~ ^/_matrix/key/v2/query'
       - name: '~ ^/_matrix/federation/v1/hierarchy/'
+      - name: '~ ^/_matrix/federation/(v1|unstable/io.element.msc4195)/rtc/livekit/get_token$'
   synapse_generic_federation_send:
     servers: "{{ synapse_workers.generic_federation_send | default('') }}"
     method: 'ip_hash'
@@ -218,7 +234,7 @@ nginx_upstreams:
   synapse_presence_persister:
     servers: "{{ synapse_workers.presence_persister | default('') }}"
     locations:
-      - name: '^/_matrix/client/(api/v1|r0|v3|unstable)/presence/'
+      - name: '~ ^/_matrix/client/(api/v1|r0|v3|unstable)/presence/'
 
   maubot:
     servers: "{{ ['29316'] if 'maubot' in matrix_extras | default('') else '' }}"
