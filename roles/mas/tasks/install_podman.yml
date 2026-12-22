@@ -13,11 +13,15 @@
   register: mas_podman_version
   changed_when: false
   check_mode: false
+  when: not ansible_check_mode
 
 - name: Ensure podman supports quadlet units
   ansible.builtin.assert:
     that: mas_podman_version.stdout is version('4.4', '>=')
-    fail_msg: "podman {{ mas_podman_version.stdout }} found, quadlet needs podman >= 4.4"
+    fail_msg: >-
+      podman {{ mas_podman_version.stdout | default('unknown') }} found,
+      quadlet needs podman >= 4.4
+  when: not ansible_check_mode
 
 - name: Ensure quadlet directory exists
   ansible.builtin.file:
