@@ -1,0 +1,10 @@
+# {{ ansible_managed }}
+
+server_notices:
+  system_mxid_localpart: {{ synapse_server_notices_localpart | to_json }}
+  system_mxid_display_name: {{ synapse_server_notices_display_name | to_json }}
+{% if synapse_server_notices_avatar_url | length > 0 %}
+  system_mxid_avatar_url: {{ synapse_server_notices_avatar_url | to_json }}
+{% endif %}
+  room_name: {{ synapse_server_notices_room_name | to_json }}
+  auto_join: {{ synapse_server_notices_auto_join | bool | to_json }}

@@ -59,6 +59,41 @@ argument_specs:
         required: false
         default: []
 
+      synapse_server_notices_enabled:
+        description: >
+          Enable server notices, so admins can message local users from a system account
+          through the send_server_notice admin API.
+        type: bool
+        required: false
+        default: false
+      synapse_server_notices_localpart:
+        description: Localpart of the system account that sends server notices
+        type: str
+        required: false
+        default: notices
+      synapse_server_notices_display_name:
+        description: Display name of the server notices account
+        type: str
+        required: false
+        default: Server Notices
+      synapse_server_notices_avatar_url:
+        description: mxc:// avatar URL of the server notices account. Empty for none.
+        type: str
+        required: false
+        default: ''
+      synapse_server_notices_room_name:
+        description: Name of the room server notices are delivered in
+        type: str
+        required: false
+        default: Server Notices
+      synapse_server_notices_auto_join:
+        description: >
+          Join users to the notices room directly instead of inviting them.
+          Users cannot reject a server notices invite, but can leave the room once joined.
+        type: bool
+        required: false
+        default: true
+
       synapse_prerelease:
         description: Also install release candidates from the matrix.org prerelease repo component
         type: bool
