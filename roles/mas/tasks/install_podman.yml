@@ -12,7 +12,6 @@
     cmd: podman version --format '{{ "{{" }}.Client.Version{{ "}}" }}'
   register: mas_podman_version
   changed_when: false
-  # Read-only; run it in --check too, or the quadlet assert below sees an empty version
   check_mode: false
 
 - name: Ensure podman supports quadlet units
