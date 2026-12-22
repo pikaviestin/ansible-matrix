@@ -20,6 +20,13 @@ matrix_rtc_livekit_service_url: ''
 matrix_rtc_appservice: {}
 
 matrix_auto_join_rooms: []
+
+synapse_server_notices_enabled: false
+synapse_server_notices_localpart: notices
+synapse_server_notices_display_name: Server Notices
+synapse_server_notices_avatar_url: ''
+synapse_server_notices_room_name: Server Notices
+synapse_server_notices_auto_join: true
 synapse_ensure_latest: false
 synapse_prerelease: false
 
